@@ -1,0 +1,211 @@
+﻿@model Caffe_Note.Models.RegisterViewModel
+
+@{
+    ViewData["Title"] = "Register";
+}
+
+<!-- Adding some space below navbar and increasing the form box size -->
+<div class="container mt-5">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <!-- Increased width of the form -->
+            <div class="card shadow-lg">
+                <div class="card-body">
+                    <h2 class="text-center mb-4" style="color: #593804;">SignUp</h2>
+
+                    <!-- Form for Registration -->
+                    <form method="post" asp-action="Register" id="registerForm">
+                        <div class="form-group">
+                            <label for="Email" style="color: #593804;">Email</label>
+                            <input type="email" class="form-control" id="Email" name="Email" required placeholder="Enter your email" style="border-radius: 10px;">
+                            <span class="text-danger" id="emailError"></span> <!-- Error message will go here -->
+                            @Html.ValidationMessageFor(model => model.Email, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            <label for="Password" style="color: #593804;">Password</label>
+                            <input type="password" class="form-control" id="Password" name="Password" required placeholder="Enter your password" style="border-radius: 10px;">
+                            <span class="text-danger" id="passwordError"></span> <!-- Error message will go here -->
+                            @Html.ValidationMessageFor(model => model.Password, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            <label for="ConfirmPassword" style="color: #593804;">Confirm Password</label>
+                            <input type="password" class="form-control" id="ConfirmPassword" name="ConfirmPassword" required placeholder="Confirm your password" style="border-radius: 10px;">
+                            <span class="text-danger" id="confirmPasswordError"></span> <!-- Error message will go here -->
+                            @Html.ValidationMessageFor(model => model.ConfirmPassword, "", new { @class = "text-danger" })
+                        </div>
+
+                        <div class="form-group">
+                            <button type="submit" class="btn btn-register btn-block shadow-sm">SignUp</button>
+                        </div>
+                    </form>
+
+                    <!-- Login Link -->
+                    <div class="text-center mt-3">
+                        <a asp-controller="Account" asp-action="Login" class="text-muted">Already have an account? Login here</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Styling the page to have a nice modern design -->
+<style>
+    body {
+        background: #fcfffd; /* Lighter background for contrast */
+        font-family: 'Roboto', sans-serif;
+    }
+
+    .container {
+        max-width: 800px;
+        margin-top: 120px; /* Space from navbar */
+    }
+
+    .card {
+        background-color: #fff;
+        border-radius: 10px;
+        padding: 30px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+
+    .btn-register {
+        background: linear-gradient(45deg, #d1a15e, #c39a6d); /* Light cappuccino brown */
+        border: none;
+        color: white;
+        font-weight: bold;
+        border-radius: 10px;
+        padding: 12px;
+        transition: background-color 0.3s ease;
+    }
+
+        .btn-register:hover {
+            background: linear-gradient(45deg, #9e7d5f, #7f5c3e); /* Darker brown shade on hover */
+        }
+
+    .form-control {
+        border-radius: 10px;
+        padding: 15px;
+        background-color: #f8f8f8;
+        border: 1px solid #ddd;
+        box-shadow: inset 0 0 5px rgba(0, 0, 0, 0.1);
+        margin-bottom: 15px;
+    }
+
+    label {
+        font-weight: bold;
+    }
+
+    a {
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+        a:hover {
+            color: #d1a15e; /* Color matching the button */
+        }
+
+    /* Custom styling for error messages */
+    .text-danger {
+        display: none;
+        color: red;
+        font-size: 14px;
+        font-weight: bold;
+        margin-top: 5px;
+        padding-left: 10px;
+        animation: fadeIn 0.5s ease-in-out, shake 0.5s ease-in-out;
+    }
+
+    /* Fade-in animation for error messages */
+    @@keyframes fadeIn {
+        from
+
+    {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+
+    }
+
+    /* Shake animation for error messages */
+    @@keyframes shake {
+        0%
+
+    {
+        transform: translateX(0);
+    }
+
+    25% {
+        transform: translateX(-5px);
+    }
+
+    50% {
+        transform: translateX(5px);
+    }
+
+    75% {
+        transform: translateX(-5px);
+    }
+
+    100% {
+        transform: translateX(0);
+    }
+
+    }
+
+    /* Style for the exclamation mark */
+    .text-danger:before {
+        content: "⚠️";
+        margin-right: 5px;
+    }
+</style>
+
+@section Scripts {
+    <script>
+        document.getElementById('registerForm').addEventListener('submit', function (event) {
+            // Prevent the form from submitting if validation fails
+            let valid = true;
+            let email = document.getElementById('Email').value;
+            let password = document.getElementById('Password').value;
+            let confirmPassword = document.getElementById('ConfirmPassword').value;
+
+            // Reset error messages
+            document.getElementById('emailError').innerText = '';
+            document.getElementById('passwordError').innerText = '';
+            document.getElementById('confirmPasswordError').innerText = '';
+
+            // Basic validation on client-side
+            if (!email || !password || !confirmPassword) {
+                valid = false;
+                if (!email) {
+                    document.getElementById('emailError').innerText = 'Email is required!';
+                    document.getElementById('emailError').style.display = 'block';
+                }
+                if (!password) {
+                    document.getElementById('passwordError').innerText = 'Password is required!';
+                    document.getElementById('passwordError').style.display = 'block';
+                }
+                if (!confirmPassword) {
+                    document.getElementById('confirmPasswordError').innerText = 'Confirm password is required!';
+                    document.getElementById('confirmPasswordError').style.display = 'block';
+                }
+            }
+
+            if (password !== confirmPassword) {
+                valid = false;
+                document.getElementById('confirmPasswordError').innerText = 'Passwords do not match!';
+                document.getElementById('confirmPasswordError').style.display = 'block';
+            }
+
+            if (!valid) {
+                event.preventDefault(); // Prevent form submission
+            }
+        });
+    </script>
+}

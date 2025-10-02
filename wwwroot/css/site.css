@@ -1,0 +1,105 @@
+﻿html {
+  font-size: 14px;
+}
+
+@media (min-width: 768px) {
+  html {
+    font-size: 16px;
+  }
+}
+
+.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
+  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
+}
+
+html {
+  position: relative;
+  min-height: 100%;
+}
+
+body {
+  margin-bottom: 60px;
+}
+.navbar .nav-link {
+    line-height: 1.2;
+}
+
+.navbar .btn.btn-link.nav-link {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* Navbar tweaks (Bootstrap 4 template) */
+.nav-bar .navbar {
+    min-height: 64px;
+}
+
+.nav-bar .navbar-brand .brand-logo {
+    height: 44px;
+    width: auto;
+}
+
+.nav-bar .navbar-brand .brand-text {
+    font-size: 1.25rem;
+    letter-spacing: 1px;
+}
+
+/* أصغر حجم وروابط أرتب */
+.nav-bar .navbar-nav .nav-link {
+    font-size: 0.95rem;
+    padding: .5rem 1rem; /* القالب كان رافعها كثير */
+    line-height: 1.2;
+}
+
+.nav-bar .navbar-nav .nav-item .dropdown-menu .dropdown-item {
+    padding: .4rem 1rem;
+    font-size: 0.95rem;
+}
+
+/* زرّ الـ Logout كأنه لينك عادي */
+.nav-bar .btn.btn-link.nav-link {
+    padding-left: 0;
+    padding-right: 0;
+}
+
+/* على الشاشات الكبيرة خليه صف واحد */
+@media (min-width: 992px) {
+    .nav-bar .navbar-nav {
+        align-items: center;
+    }
+}
+
+
+/* صفحات الأدمن: لا تغطّي المحتوى بطبقة الفوتر المعرّوفة overlay-top */
+.admin-page .footer,
+.admin-page .footer::before {
+    position: relative;
+    z-index: 0 !important;
+    pointer-events: none; /* حتى لو تمددت للأعلى ما تاخذ الكلكات */
+}
+
+/* ارفع محتوى الأدمن فوق أي طبقات خلفية */
+.admin-page .admin-wrap,
+.admin-page .container {
+    position: relative;
+    z-index: 10;
+}
+
+
+
+
+/* سكوب لأزرار وأشياء الصفحة الإدارية بدون لمس باقي الموقع */
+.admin-contacts .form-control {
+    border-radius: .25rem;
+}
+
+.admin-contacts .btn {
+    border-radius: .25rem;
+}
+
+/* لو حابب تخفف سماكة حدود الجدول بس لهاي الصفحة */
+.admin-contacts table thead {
+    border-bottom: 1px solid rgba(0,0,0,.08);
+}
+
+

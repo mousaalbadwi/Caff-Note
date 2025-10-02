@@ -1,0 +1,97 @@
+﻿@model Caffe_Note.Models.Reservation
+@{
+    ViewData["Title"] = "Reservation Details";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    string s = (Model.Status ?? "").ToLowerInvariant();
+    string badge = s == "approved"
+        ? "bg-emerald-100 text-emerald-700"
+        : s == "rejected"
+            ? "bg-rose-100 text-rose-700"
+            : "bg-amber-100 text-amber-700";
+}
+
+<div class="space-y-5">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold text-slate-800">Reservation #@Model.Id</h2>
+        <a asp-area="Admin" asp-controller="Reservations" asp-action="Index"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50">
+            ← Back
+        </a>
+    </div>
+
+    <!-- Card -->
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+        <div class="px-6 py-4 border-b bg-slate-50/60 flex items-center justify-between">
+            <div class="space-x-2">
+                <span class="text-sm text-slate-500">Status</span>
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @badge">
+                    @Model.Status
+                </span>
+            </div>
+            <div class="flex items-center gap-2">
+                <form asp-area="Admin" asp-controller="Reservations" asp-action="UpdateStatus" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="to" value="Approved" />
+                    <button data-confirm="Approved this reservation?" data-confirm-icon="question" class="px-4 py-2 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700">Approve</button>
+                </form>
+                <form asp-area="Admin" asp-controller="Reservations" asp-action="UpdateStatus" method="post" class="m-0">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="id" value="@Model.Id" />
+                    <input type="hidden" name="to" value="Rejected" />
+                    <button data-confirm="Reject this reservation?" data-confirm-icon="question" class="px-4 py-2 rounded-xl bg-rose-600 text-white hover:bg-rose-700">Reject</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="p-6">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
+                <div>
+                    <div class="text-xs uppercase text-slate-500">Full Name</div>
+                    <div class="mt-1 font-medium text-slate-800">@Model.FullName</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase text-slate-500">Phone</div>
+                    <div class="mt-1 text-slate-800">@Model.Phone</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase text-slate-500">Email</div>
+                    <div class="mt-1 text-slate-800">@Model.Email</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase text-slate-500">Guests</div>
+                    <div class="mt-1 text-slate-800">@Model.Guests</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase text-slate-500">Date</div>
+                    <div class="mt-1 text-slate-800">@Model.Date.ToString("yyyy-MM-dd")</div>
+                </div>
+                <div>
+                    <div class="text-xs uppercase text-slate-500">Time</div>
+                    <div class="mt-1 text-slate-800">@Model.Time.ToString(@"hh\:mm\:ss")</div>
+                </div>
+                <div class="sm:col-span-2">
+                    <div class="text-xs uppercase text-slate-500">Message</div>
+                    <div class="mt-1 text-slate-800 whitespace-pre-line">@Model.Message</div>
+                </div>
+                <div class="sm:col-span-2">
+                    <div class="text-xs uppercase text-slate-500">Created</div>
+                    <div class="mt-1 text-slate-800">@Model.CreatedAt.ToLocalTime()</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Danger zone -->
+    <div class="flex items-center justify-between">
+        <div class="text-sm text-slate-500">Need to remove this reservation?</div>
+        <form asp-area="Admin" asp-controller="Reservations" asp-action="Delete" method="post" class="m-0" onsubmit="return confirm('Delete this reservation?');">
+            @Html.AntiForgeryToken()
+            <input type="hidden" name="id" value="@Model.Id" />
+            <button class="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50">Delete</button>
+        </form>
+    </div>
+</div>

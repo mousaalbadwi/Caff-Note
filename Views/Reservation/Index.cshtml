@@ -1,0 +1,164 @@
+﻿@model Caffe_Note.Models.ViewModels.ReservationCreateVm
+@{
+    ViewData["Title"] = "Reservation - Caffè Note";
+    Layout = "_Layout";
+}
+
+<!-- Page Header -->
+<div class="container-fluid page-header mb-5 position-relative overlay-bottom">
+    <div class="d-flex flex-column align-items-center justify-content-center pt-0 pt-lg-5" style="min-height: 400px">
+        <h1 class="display-4 mb-3 mt-0 mt-lg-5 text-white text-uppercase">Reservation</h1>
+        <div class="d-inline-flex mb-lg-5">
+            <p class="m-0 text-white"><a class="text-white" asp-controller="Home" asp-action="Index">Home</a></p>
+            <p class="m-0 text-white px-2">/</p>
+            <p class="m-0 text-white">Reservation</p>
+        </div>
+    </div>
+</div>
+
+<!-- Reservation -->
+<div class="container-fluid py-5">
+    <div class="container">
+        <div class="reservation position-relative overlay-top overlay-bottom">
+            <div class="row align-items-center">
+                <!-- Promo copy -->
+                <div class="col-lg-6 my-5 my-lg-0">
+                    <div class="p-5">
+                        <div class="mb-4">
+                            <h1 class="display-3 text-primary">30% OFF</h1>
+                            <h1 class="text-white">For Online Reservation</h1>
+                        </div>
+                        <p class="text-white">
+                            We roast in small batches and pour with care. Book your table and we’ll handle the mood —
+                            warm lighting, soft tunes, and coffee that smells like a good decision.
+                        </p>
+                        <ul class="list-inline text-white m-0">
+                            <li class="py-2"><i class="fa fa-check text-primary mr-3"></i>Cozy seating for work, reading, or a slow chat.</li>
+                            <li class="py-2"><i class="fa fa-check text-primary mr-3"></i>Everything made to order — no shortcuts.</li>
+                            <li class="py-2"><i class="fa fa-check text-primary mr-3"></i>Sunday online bookings get an extra treat.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Form -->
+                <div class="col-lg-6">
+                    <div class="text-center p-5" style="background: rgba(51, 33, 29, .8);">
+                        <h1 class="text-white mb-4 mt-5">Book Your Table</h1>
+
+                        <form asp-action="Create" method="post" class="mb-5 text-left" id="reservationForm">
+                            @Html.AntiForgeryToken()
+
+                            <div class="form-group">
+                                <input asp-for="FullName" class="form-control bg-transparent border-primary p-4"
+                                       placeholder="Full Name" required />
+                                <span asp-validation-for="FullName" class="text-warning small"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <input asp-for="Email" type="email" class="form-control bg-transparent border-primary p-4"
+                                       placeholder="Email (optional)" />
+                                <span asp-validation-for="Email" class="text-warning small"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <input asp-for="Phone" class="form-control bg-transparent border-primary p-4"
+                                       placeholder="Phone" required />
+                                <span asp-validation-for="Phone" class="text-warning small"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="date" id="date" data-target-input="nearest">
+                                    <input asp-for="Date" type="text"
+                                           class="form-control bg-transparent border-primary p-4 datetimepicker-input"
+                                           placeholder="Date" data-target="#date" data-toggle="datetimepicker" />
+                                </div>
+                                <span asp-validation-for="Date" class="text-warning small"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <div class="time" id="time" data-target-input="nearest">
+                                    <input asp-for="Time" type="text"
+                                           class="form-control bg-transparent border-primary p-4 datetimepicker-input"
+                                           placeholder="Time (24-hour)" data-target="#time" data-toggle="datetimepicker" />
+                                </div>
+                                <small class="text-muted">Example: 22:00 for 10 PM.</small>
+                                <span asp-validation-for="Time" class="text-warning small d-block"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <select asp-for="Guests" class="custom-select bg-transparent border-primary px-4" style="height:49px;">
+                                    <option value="">Guests</option>
+                                    @for (int i = 1; i <= 12; i++)
+                                    {
+                                        <option value="@i">Person @i</option>
+                                    }
+                                </select>
+                                <span asp-validation-for="Guests" class="text-warning small"></span>
+                            </div>
+
+                            <div class="form-group">
+                                <textarea asp-for="Message" rows="3" class="form-control bg-transparent border-primary p-3"
+                                          placeholder="Special requests (optional)"></textarea>
+                            </div>
+
+                            <button class="btn btn-primary btn-block font-weight-bold py-3" type="submit">Book Now</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+        $(function () {
+            // Date picker
+            $('#date').datetimepicker({
+                format: 'L',
+                useCurrent: false,
+                icons: { time: 'far fa-clock', date: 'far fa-calendar' },
+                minDate: moment().startOf('day')
+            });
+
+            // Time picker: عرض 24h لتقليل اللبس
+            $('#time').datetimepicker({
+                format: 'HH:mm',   // يخرج 24 ساعة مباشرة
+                stepping: 15,
+                icons: { time: 'far fa-clock' }
+            });
+
+            // لما يتغير الوقت/التاريخ خزن القيمة 24h داخل input نفسه
+            $('#time').on('change.datetimepicker', function (e) {
+                if (e.date) {
+                    $('#time input').val(e.date.format('HH:mm'));
+                }
+            });
+
+            // لو حدا كتب 11:00 PM يدويًا، حوّلها 24h قبل الإرسال
+            $('#reservationForm').on('submit', function () {
+                var v = $('#time input').val();
+                if (v && v.toLowerCase().includes('m')) {
+                    var m = moment(v, ['h:mm A', 'hh:mm A', 'h A', 'hh A']);
+                    if (m.isValid()) $('#time input').val(m.format('HH:mm'));
+                }
+            });
+
+            // SweetAlert بعد النجاح
+            @if (TempData["ok"] is string ok)
+            {
+                    <text>
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Reservation received!',
+                        text: '@ok',
+                        confirmButtonColor: '#c49b63'
+                    });
+                    </text>
+            }
+        });
+    </script>
+}
+

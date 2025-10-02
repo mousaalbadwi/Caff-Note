@@ -1,0 +1,28 @@
+﻿@using Microsoft.AspNetCore.Identity
+@using Caffe_Note.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@if (SignInManager.IsSignedIn(User)) 
+{
+    <div class="nav-item">
+        @if (User.IsInRole("Admin"))  
+        {
+            <a class="nav-item nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                Admin Dashboard
+            </a>
+        }
+        <span class="nav-item nav-link disabled small mb-0">Hello @User.Identity?.Name!</span>
+        <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout"
+              asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+            <button type="submit" class="btn btn-link nav-item nav-link p-0">Logout</button>
+        </form>
+    </div>
+}
+else  
+{
+    <div class="nav-item">
+        <a class="nav-item nav-link" asp-area="Identity" asp-page="/Account/Login">Login</a>
+        <a class="nav-item nav-link" asp-area="Identity" asp-page="/Account/Register">Register</a>
+    </div>
+}

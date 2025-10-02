@@ -1,0 +1,283 @@
+﻿@using Caffe_Note.Models
+@using Microsoft.AspNetCore.Identity
+@using Caffè_Note.Models
+@inject SignInManager<ApplicationUser> SignInManager
+@inject UserManager<ApplicationUser> UserManager
+
+@{
+    var title = ViewData["Title"] as string ?? "Caffè Note";
+    var path = Context?.Request?.Path.Value ?? "";
+    var isAdmin = path.StartsWith("/Admin", StringComparison.OrdinalIgnoreCase);
+}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <title>@title</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <link rel="icon" type="image/png" href="~/img/logo.png" />
+
+    <link rel="apple-touch-icon" href="~/img/bg.jpg" asp-append-version="true" />
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.gstatic.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@200;400&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+
+    <!-- Font Awesome -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.10.0/css/all.min.css" rel="stylesheet" />
+
+    <!-- Libraries Stylesheet -->
+    <link href="~/lib/owlcarousel/assets/owl.carousel.min.css" rel="stylesheet" asp-append-version="true" />
+    <link href="~/lib/tempusdominus/css/tempusdominus-bootstrap-4.min.css" rel="stylesheet" asp-append-version="true" />
+
+    <!-- Template CSS -->
+    <link href="~/css/style.min.css" rel="stylesheet" asp-append-version="true" />
+    <!-- Your tweaks -->
+    <link href="~/css/site.css" rel="stylesheet" asp-append-version="true" />
+
+    <style>
+        /* Sticky footer without changing the layout of the template */
+        body.layout-flex {
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        main.flex-fill {
+            flex: 1 0 auto;
+        }
+
+        /* Remove overlay on footer so it doesn't block clicks */
+        .footer.overlay-top::before {
+            pointer-events: none;
+        }
+
+        /* For admin pages: elevate the content slightly if there's rare overlap */
+        .admin-page main {
+            position: relative;
+            z-index: 5;
+        }
+
+        /* Navbar logo styling */
+        .brand-logo {
+            height: 34px;
+            width: auto;
+            margin-right: .5rem;
+        }
+
+        /* Customized button */
+        .btn-koffee {
+            background: #d6a062;
+            border-color: #d6a062;
+            color: #fff;
+        }
+
+            .btn-koffee:hover {
+                filter: brightness(.95);
+                color: #fff;
+            }
+
+        .btn-outline-koffee {
+            border-color: #d6a062;
+            color: #d6a062;
+        }
+
+            .btn-outline-koffee:hover {
+                background: #d6a062;
+                color: #fff;
+            }
+    </style>
+
+    @RenderSection("Head", required: false)
+</head>
+<body class="layout-flex @(isAdmin ? "admin-page" : "")">
+
+    <!-- Navbar Start -->
+    <div class="container-fluid p-0 nav-bar">
+        <nav class="navbar navbar-expand-lg bg-none navbar-dark py-3">
+            <a asp-controller="Home" asp-action="Index" class="navbar-brand px-lg-4 m-0 d-flex align-items-center">
+                <img src="~/img/logo.png" alt="Caffè Note" class="brand-logo mr-2" />
+                <span class="brand-text m-0 text-uppercase text-white d-none d-md-inline">Caffè Note</span>
+            </a>
+
+            <button type="button" class="navbar-toggler" data-toggle="collapse" data-target="#navbarCollapse" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-between" id="navbarCollapse">
+                <div class="navbar-nav ml-auto p-4">
+                    <a asp-controller="Home" asp-action="Index" class="nav-item nav-link @(ViewContext.RouteData.Values["controller"]?.ToString() == "Home" ? "active" : "")">Home</a>
+                    <a asp-controller="About" asp-action="Index" class="nav-item nav-link">About</a>
+                    <a asp-controller="Services" asp-action="Index" class="nav-item nav-link">Service</a>
+                    <a asp-controller="Menu" asp-action="Index" class="nav-item nav-link">Menu</a>
+                    <div class="nav-item dropdown">
+                        <a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown">Pages</a>
+                        <div class="dropdown-menu text-capitalize">
+                            <a asp-controller="Reservation" asp-action="Index" class="dropdown-item">Reservation</a>
+                            <a asp-controller="Testimonials" asp-action="Index" class="dropdown-item">Testimonial</a>
+                        </div>
+                    </div>
+                    <a asp-controller="Contact" asp-action="Index" class="nav-item nav-link">Contact</a>
+
+                    <!-- Login & Register links -->
+                    @if (SignInManager.IsSignedIn(User))
+                    {
+                        <div class="nav-item">
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <a class="nav-item nav-link" asp-area="Admin" asp-controller="Dashboard" asp-action="Index">
+                                    Admin Dashboard
+                                </a>
+                            }
+                            <span class="nav-item nav-link disabled small mb-0">Hello @User.Identity?.Name!</span>
+                            <form class="d-inline" asp-area="Identity" asp-page="/Account/Logout"
+                                  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post">
+                                <button type="submit" class="btn btn-link nav-item nav-link p-0">Logout</button>
+                            </form>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="nav-item">
+                            <a class="nav-item nav-link" asp-controller="Account" asp-action="Login">Login</a>
+                            <a class="nav-item nav-link" asp-controller="Account" asp-action="Register">Register</a>
+                        </div>
+                    }
+                </div>
+            </div>
+        </nav>
+    </div>
+    <!-- Navbar End -->
+
+    <main role="main" class="flex-fill">
+        @RenderBody()
+    </main>
+
+    <!-- Footer Start -->
+    <div class="container-fluid footer text-white mt-5 pt-5 px-0 position-relative overlay-top">
+        <div class="row mx-0 pt-5 px-sm-3 px-lg-5 mt-4">
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4" style="letter-spacing: 3px;">Get In Touch</h4>
+                <p class="mb-2"><i class="fa fa-map-marker-alt mr-2"></i>123 Coffee Street, Amman, Jordan</p>
+                <p class="mb-2"><i class="fa fa-phone-alt mr-2"></i>+962 7 9596 0252</p>
+                <p class="m-0"><i class="fa fa-envelope mr-2"></i>moeyad2003@gmail.com</p>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4" style="letter-spacing: 3px;">Follow Us</h4>
+                <p class="mb-3">Fresh shots, new beans, and small moments from the bar every day.</p>
+                <div class="d-flex justify-content-start">
+                    <a class="btn btn-lg btn-outline-light btn-lg-square mr-2" href="#"><i class="fab fa-twitter"></i></a>
+                    <a class="btn btn-lg btn-outline-light btn-lg-square mr-2" href="#"><i class="fab fa-facebook-f"></i></a>
+                    <a class="btn btn-lg btn-outline-light btn-lg-square mr-2" href="https://www.linkedin.com/in/mousa-mustafa-798822277/"><i class="fab fa-linkedin-in"></i></a>
+                    <a class="btn btn-lg btn-outline-light btn-lg-square" href="#"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4" style="letter-spacing: 3px;">Open Hours</h4>
+                <div>
+                    <h6 class="text-white text-uppercase mb-1">Monday – Friday</h6>
+                    <p class="mb-3">8:00 AM – 12:00 PM</p>
+                    <h6 class="text-white text-uppercase mb-1">Saturday – Sunday</h6>
+                    <p class="mb-0">10:00 PM – 12:00 PM</p>
+                </div>
+            </div>
+            <div class="col-lg-3 col-md-6 mb-5">
+                <h4 class="text-white text-uppercase mb-4" style="letter-spacing: 3px;">Newsletter</h4>
+                <p class="mb-3">No spam. Just seasonal specials, cupping notes, and events.</p>
+                <div class="w-100">
+                    <div class="input-group">
+                        <input type="email" class="form-control border-light" style="padding: 25px;" placeholder="Your Email" />
+                        <div class="input-group-append">
+                            <button class="btn btn-primary font-weight-bold px-3" type="button">Sign Up</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="container-fluid text-center text-white border-top mt-4 py-4 px-sm-3 px-md-5" style="border-color: rgba(255, 255, 255, .1) !important;">
+            <p class="mb-2 text-white">
+                Copyright &copy;
+                <a class="font-weight-bold" href="#">Caffè Note</a>. All rights reserved.
+            </p>
+            <p class="m-0 text-white">
+                Designed by <a class="font-weight-bold" href="https://htmlcodex.com">Mousa Mustafa</a>
+            </p>
+        </div>
+    </div>
+    <!-- Footer End -->
+    <!-- Back to Top -->
+    <a href="#" class="btn btn-lg btn-primary btn-lg-square back-to-top"><i class="fa fa-angle-double-up"></i></a>
+
+    <!-- JavaScript Libraries -->
+    <script src="https://code.jquery.com/jquery-3.4.1.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.4.1/js/bootstrap.bundle.min.js"></script>
+    <script src="~/lib/easing/easing.min.js" asp-append-version="true"></script>
+    <script src="~/lib/waypoints/waypoints.min.js" asp-append-version="true"></script>
+    <script src="~/lib/owlcarousel/owl.carousel.min.js" asp-append-version="true"></script>
+    <script src="~/lib/tempusdominus/js/moment.min.js" asp-append-version="true"></script>
+    <script src="~/lib/tempusdominus/js/moment-timezone.min.js" asp-append-version="true"></script>
+    <script src="~/lib/tempusdominus/js/tempusdominus-bootstrap-4.min.js" asp-append-version="true"></script>
+
+    <!-- Contact (optional) -->
+    <script src="~/js/jqBootstrapValidation.min.js" asp-append-version="true"></script>
+    <script src="~/js/contact.js" asp-append-version="true"></script>
+
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <!-- Template JS -->
+    <script src="~/js/main.js" asp-append-version="true"></script>
+
+    <!-- SweetAlert: تحويل أي زر يحمل data-confirm إلى نافذة تأكيد -->
+    <script>
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-confirm]');
+            if (!btn) return;
+
+            const form = btn.closest('form');
+            if (!form) return;
+
+            e.preventDefault();
+            const msg = btn.getAttribute('data-confirm') || 'Are you sure?';
+            const submit = () => form.submit();
+
+            if (window.Swal) {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Confirm',
+                    text: msg,
+                    showCancelButton: true,
+                    confirmButtonText: 'Yes',
+                    cancelButtonText: 'Cancel'
+                }).then(r => { if (r.isConfirmed) submit(); });
+            } else {
+                if (confirm(msg)) submit();
+            }
+        });
+    </script>
+
+    <!-- Global TempData Toasts -->
+    @if (TempData["ok"] is string ok && !string.IsNullOrWhiteSpace(ok))
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var msg = @Json.Serialize(ok);
+                if (window.Swal) { Swal.fire({ icon: 'success', title: 'Done', text: msg }); }
+                else { alert(msg); }
+            });
+        </script>
+    }
+    @if (TempData["err"] is string err && !string.IsNullOrWhiteSpace(err))
+    {
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var msg = @Json.Serialize(err);
+                if (window.Swal) { Swal.fire({ icon: 'error', title: 'Oops', text: msg }); }
+                else { alert(msg); }
+            });
+        </script>
+    }
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

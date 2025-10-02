@@ -1,0 +1,147 @@
+﻿@model IEnumerable<Caffe_Note.Models.Reservation>
+@{
+    ViewData["Title"] = "Reservations";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+    string q = Context.Request.Query["q"];
+    string status = Context.Request.Query["status"];
+}
+
+<div class="space-y-5">
+
+    <!-- Title -->
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold text-slate-800">Reservations</h2>
+    </div>
+
+    <!-- Filters toolbar -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
+        <form asp-area="Admin" asp-controller="Reservations" asp-action="Index" method="get" class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <!-- Status -->
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Status</label>
+                <select name="status"
+                        class="w-full rounded-xl border-slate-200 bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100">
+                    <option value="" selected="@(string.IsNullOrEmpty(status))">All</option>
+                    <option value="Pending" selected="@(status == "Pending")">Pending</option>
+                    <option value="Approved" selected="@(status == "Approved")">Approved</option>
+                    <option value="Rejected" selected="@(status == "Rejected")">Rejected</option>
+                </select>
+            </div>
+
+            <!-- Query -->
+            <div class="sm:col-span-8">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Search</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" />
+                        </svg>
+                    </span>
+                    <input name="q" value="@q" placeholder="Search name / phone / email"
+                           class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none" />
+                </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="sm:col-span-2 flex items-end gap-2">
+                <button type="submit"
+                        class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-brand-700 text-white hover:bg-brand-800 shadow-soft">
+                    Filter
+                </button>
+                <a asp-area="Admin" asp-controller="Reservations" asp-action="Index"
+                   class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3 text-left">#</th>
+                        <th class="px-4 py-3 text-left">Full Name</th>
+                        <th class="px-4 py-3 text-left">Phone</th>
+                        <th class="px-4 py-3 text-left">Email</th>
+                        <th class="px-4 py-3 text-left">Guests</th>
+                        <th class="px-4 py-3 text-left">Date</th>
+                        <th class="px-4 py-3 text-left">Time</th>
+                        <th class="px-4 py-3 text-left">Status</th>
+                        <th class="px-4 py-3 text-left">Created</th>
+                        <th class="px-4 py-3 text-left">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    @if (Model != null)
+                    {
+                        foreach (var r in Model)
+                        {
+                            string s = (r.Status ?? "").ToLowerInvariant();
+                            string badge = s == "approved"
+                            ? "bg-emerald-100 text-emerald-700"
+                            : s == "rejected"
+                            ? "bg-rose-100 text-rose-700"
+                            : "bg-amber-100 text-amber-700";
+                            <tr class="hover:bg-slate-50/60">
+                                <td class="px-4 py-3">@r.Id</td>
+                                <td class="px-4 py-3 font-medium text-slate-800">@r.FullName</td>
+                                <td class="px-4 py-3">@r.Phone</td>
+                                <td class="px-4 py-3">@r.Email</td>
+                                <td class="px-4 py-3">@r.Guests</td>
+                                <td class="px-4 py-3">@r.Date.ToString("yyyy-MM-dd")</td>
+                                <td class="px-4 py-3">@r.Time.ToString(@"hh\:mm\:ss")</td>
+                                <td class="px-4 py-3">
+                                    <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @badge">
+                                        @r.Status
+                                    </span>
+                                </td>
+                                <td class="px-4 py-3">@r.CreatedAt.ToLocalTime().ToString("M/d/yyyy h:mm:ss tt")</td>
+                                <td class="px-4 py-3">
+                                    <div class="grid grid-cols-2 gap-2 min-w-[220px]">
+                                        <a asp-area="Admin" asp-controller="Reservations" asp-action="Details" asp-route-id="@r.Id"
+                                           class="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">
+                                            Details
+                                        </a>
+
+                                        <form asp-area="Admin" asp-controller="Reservations" asp-action="UpdateStatus" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="to" value="Approved" />
+                                            <button type="submit" data-confirm="Approve this reservation?" data-confirm-icon="question"
+                                                    class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700">
+                                                Approve
+                                            </button>
+                                        </form>
+
+
+                                        <form asp-area="Admin" asp-controller="Reservations" asp-action="UpdateStatus" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <input type="hidden" name="to" value="Rejected" />
+                                            <button type="submit" data-confirm="Reject this reservation?" data-confirm-icon="question"
+                                            class="inline-flex items-center justify-center px-3 py-2 rounded-lg bg-rose-600 text-white hover:bg-rose-700">
+                                                Reject
+                                            </button>
+                                        </form>
+
+                                        <form asp-area="Admin" asp-controller="Reservations" asp-action="Delete" method="post" class="m-0" data-confirm="Delete this category?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@r.Id" />
+                                            <button type="submit" class="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

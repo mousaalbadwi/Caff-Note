@@ -1,0 +1,185 @@
+﻿@model IEnumerable<Caffe_Note.Models.ContactMessage>
+@{
+    ViewData["Title"] = "Contact Messages";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var q = (ViewBag.Q as string) ?? "";
+    bool unread = ViewBag.Unread is bool b && b;
+
+    // Pagination
+    var page = ViewBag.Page is int _pg ? _pg : 1;
+    var totalPages = ViewBag.TotalPages is int _tp ? _tp : 1;
+
+    const int pageSize = 6;
+    var rowOffset = (page - 1) * pageSize;
+}
+
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold text-slate-800">Contact Messages</h2>
+        <a asp-area="" asp-controller="Home" asp-action="Index"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50">
+            ← Back to site
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
+        <form method="get" class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div class="sm:col-span-8">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Search</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" /></svg>
+                    </span>
+                    <input name="q" value="@q" placeholder="Search name / email / subject..."
+                           class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none" />
+                </div>
+            </div>
+
+            <div class="sm:col-span-2">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Show</label>
+                <select name="unread"
+                        class="w-full rounded-xl border-slate-200 bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100">
+                    <option value="">All</option>
+                    <option value="true" selected="@(unread)">Unread only</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-2 flex items-end gap-2">
+                <button type="submit"
+                        class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-brand-700 text-white hover:bg-brand-800 shadow-soft">
+                    Filter
+                </button>
+                <a asp-action="Index"
+                   class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50">
+                    Reset
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3 text-left w-16">#</th>
+                        <th class="px-4 py-3 text-left">Full name</th>
+                        <th class="px-4 py-3 text-left">Email</th>
+                        <th class="px-4 py-3 text-left">Subject</th>
+                        <th class="px-4 py-3 text-left">Created</th>
+                        <th class="px-4 py-3 text-left w-56">Status</th>
+                        <th class="px-4 py-3 text-left w-56">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    @{
+                        var i = 0;
+                        foreach (var m in Model)
+                        {
+                            i++;
+                            <tr class="hover:bg-slate-50/60">
+                                <td class="px-4 py-3">@((rowOffset + i))</td>
+                                <td class="px-4 py-3">@m.FullName</td>
+                                <td class="px-4 py-3">
+                                    <a class="text-brand-700 hover:underline" href="mailto:@m.Email">@m.Email</a>
+                                </td>
+                                <td class="px-4 py-3 truncate max-w-[320px]">@m.Subject</td>
+                                <td class="px-4 py-3">
+                                    @m.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd")
+                                    <div class="text-xs text-slate-500">@m.CreatedAt.ToLocalTime().ToString("HH:mm")</div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-2">
+                                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @(m.IsRead ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700")">
+                                            @(m.IsRead ? "Read" : "Unread")
+                                        </span>
+
+                                        <!-- Toggle Read/Unread keeps current filters -->
+                                        <form asp-action="ToggleRead" method="post" class="m-0">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="id" value="@m.Id" />
+                                            <input type="hidden" name="q" value="@q" />
+                                            <input type="hidden" name="unread" value="@(unread ? "true" : "")" />
+                                            <button type="submit"
+                                                    class="inline-flex items-center justify-center px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50">
+                                                @(m.IsRead ? "Mark Unread" : "Mark Read")
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex items-center gap-2">
+                                        <a asp-action="Details" asp-route-id="@m.Id"
+                                           class="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">
+                                            Details
+                                        </a>
+                                        <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="m-0" data-confirm="Delete this message?">
+                                            @Html.AntiForgeryToken()
+                                            <input type="hidden" name="q" value="@q" />
+                                            <input type="hidden" name="unread" value="@(unread ? "true" : "")" />
+                                            <button class="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50" type="submit">
+                                                Delete
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        @if (totalPages > 1)
+        {
+            <div class="px-4 py-3 bg-white border-t border-slate-200">
+                <nav class="flex items-center justify-center gap-1" aria-label="Contacts pagination">
+                    <!-- Prev -->
+                    <a asp-action="Index"
+                       asp-route-page="@(page - 1)"
+                       asp-route-q="@q"
+                       asp-route-unread="@(unread ? "true" : "")"
+                       class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 @(page <= 1 ? "pointer-events-none opacity-50" : "")">
+                        Previous
+                    </a>
+
+                    <!-- Numbers -->
+                    @for (int p = 1; p <= totalPages; p++)
+                    {
+                        <a asp-action="Index"
+                           asp-route-page="@p"
+                           asp-route-q="@q"
+                           asp-route-unread="@(unread ? "true" : "")"
+                           class="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 @(p==page ? "bg-slate-900 text-white border-slate-900 hover:bg-slate-900" : "")">
+                            @p
+                        </a>
+                    }
+
+                    <!-- Next -->
+                    <a asp-action="Index"
+                       asp-route-page="@(page + 1)"
+                       asp-route-q="@q"
+                       asp-route-unread="@(unread ? "true" : "")"
+                       class="px-3 py-1.5 rounded-lg border border-slate-200 text-slate-700 hover:bg-slate-50 @(page >= totalPages ? "pointer-events-none opacity-50" : "")">
+                        Next
+                    </a>
+                </nav>
+            </div>
+        }
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Submit on Enter in search
+        document.querySelector('input[name="q"]')?.addEventListener('keydown', e => {
+            if (e.key === 'Enter') e.target.form?.submit();
+        });
+    </script>
+}

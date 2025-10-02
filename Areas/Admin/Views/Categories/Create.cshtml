@@ -1,0 +1,60 @@
+﻿@model Caffe_Note.Models.Category
+@{
+    ViewData["Title"] = "Create Category";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+}
+
+<div class="space-y-6">
+
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold text-slate-800">Create Category</h2>
+        <a asp-action="Index"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50">
+            Cancel
+        </a>
+    </div>
+
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-soft">
+        <div class="p-6">
+            <form asp-action="Create" method="post" class="grid grid-cols-1 gap-5 max-w-2xl">
+                @Html.AntiForgeryToken()
+
+                <div>
+                    <label asp-for="Name" class="block text-sm font-medium text-slate-700 mb-1"></label>
+                    <input asp-for="Name"
+                           class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none" />
+                    <span asp-validation-for="Name" class="text-rose-600 text-sm"></span>
+                </div>
+
+                <div>
+                    <label asp-for="Slug" class="block text-sm font-medium text-slate-700 mb-1"></label>
+                    <input asp-for="Slug"
+                           class="w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none" />
+                    <p class="text-xs text-slate-500 mt-1">Optional URL-friendly name.</p>
+                    <span asp-validation-for="Slug" class="text-rose-600 text-sm"></span>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <input asp-for="IsActive" type="checkbox" class="rounded border-slate-300 text-brand-700 focus:ring-brand-200" />
+                    <label asp-for="IsActive" class="text-slate-700">Active</label>
+                </div>
+
+                <div class="flex items-center justify-end gap-2">
+                    <a asp-action="Index"
+                       class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-slate-200 hover:bg-slate-50">
+                        Cancel
+                    </a>
+                    <button type="submit"
+                            class="inline-flex items-center justify-center px-5 py-2.5 rounded-xl bg-brand-700 text-white hover:bg-brand-800 shadow-soft">
+                        Create
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

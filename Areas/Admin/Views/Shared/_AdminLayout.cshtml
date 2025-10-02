@@ -1,0 +1,257 @@
+﻿@{
+    Layout = null;
+    var title = ViewData["Title"] as string ?? "Dashboard";
+    string Cur(string c) => (ViewContext.RouteData.Values["controller"]?.ToString() ?? "")
+        .Equals(c, System.StringComparison.OrdinalIgnoreCase) ? "active" : "";
+}
+
+<!DOCTYPE html>
+<html lang="en" class="h-full antialiased">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <link rel="icon" type="image/png" href="~/img/logo.png" />
+
+    <title>@title</title>
+
+    <!-- Tailwind -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'media',
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {50:'#f4f8ff',100:'#e9f1ff',200:'#cfe0ff',300:'#b3ccff',400:'#80a9ff',500:'#4d86ff',600:'#3768db',700:'#2b53b1',800:'#233f86',900:'#1c3167'}
+                    },
+                    boxShadow: { soft: '0 6px 20px rgba(15,23,42,.06)' }
+                }
+            }
+        }
+    </script>
+
+    <!-- Icons + Charts -->
+    <script src="https://unpkg.com/feather-icons"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        body {
+            background: linear-gradient(180deg,#f7fafc 0%,#f5f7fb 100%);
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 999px
+        }
+
+        .nav-item.active {
+            background: #EEF2FF;
+            color: #3730A3
+        }
+
+        .nav-item:not(.active):hover {
+            background: #F1F5F9
+        }
+
+        .sticky-topbar {
+            position: sticky;
+            top: 0;
+            z-index: 30;
+        }
+
+        .glass {
+            backdrop-filter: blur(8px);
+            background: rgba(255,255,255,.8);
+        }
+    </style>
+</head>
+<body class="h-full text-slate-800">
+    <div class="min-h-screen flex">
+
+        <!-- Sidebar -->
+        <aside class="sidebar w-64 shrink-0 bg-white/95 border-r border-slate-200 hidden md:flex md:flex-col">
+            <div class="h-16 flex items-center px-4 border-b">
+                <span class="text-lg font-semibold tracking-wide">Caffè Note — <span class="text-brand-700">Admin</span></span>
+            </div>
+
+            <!-- Nav -->
+            <nav class="flex-1 overflow-y-auto p-3 space-y-1">
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+                   class="nav-item @Cur("Dashboard") flex items-center gap-3 px-3 py-2 rounded-xl transition">
+                    <i data-feather="grid" class="w-4 h-4"></i><span>Dashboard</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Reservations" asp-action="Index"
+                   class="nav-item @Cur("Reservations") flex items-center gap-3 px-3 py-2 rounded-xl transition">
+                    <i data-feather="calendar" class="w-4 h-4"></i><span>Reservations</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Contacts" asp-action="Index"
+                   class="nav-item @Cur("Contacts") flex items-center gap-3 px-3 py-2 rounded-xl transition">
+                    <i data-feather="mail" class="w-4 h-4"></i><span>Contacts</span>
+                </a>
+
+                <!-- NEW: Categories -->
+                <a asp-area="Admin" asp-controller="Categories" asp-action="Index"
+                   class="nav-item @Cur("Categories") flex items-center gap-3 px-3 py-2 rounded-xl transition">
+                    <i data-feather="tag" class="w-4 h-4"></i><span>Categories</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="MenuItems" asp-action="Index"
+                   class="nav-item @Cur("MenuItems") flex items-center gap-3 px-3 py-2 rounded-xl transition">
+                    <i data-feather="coffee" class="w-4 h-4"></i><span>Menu</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Testimonials" asp-action="Index"
+                   class="nav-item @Cur("Testimonials") flex items-center gap-3 px-3 py-2 rounded-xl transition">
+                    <i data-feather="message-square" class="w-4 h-4"></i><span>Testimonials</span>
+                </a>
+
+                <a asp-area="Admin" asp-controller="Dashboard" asp-action="Settings"
+                   class="nav-item @Cur("Settings") flex items-center gap-3 px-3 py-2 rounded-xl transition">
+                    <i data-feather="settings" class="w-4 h-4"></i><span>Services / About</span>
+                </a>
+            </nav>
+
+            <div class="p-3 border-t">
+                <a asp-area="" asp-controller="Home" asp-action="Index"
+                   class="w-full inline-flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-brand-700 text-white hover:bg-brand-800 transition">
+                    <i data-feather="home" class="w-4 h-4"></i><span>Go to site</span>
+                </a>
+            </div>
+        </aside>
+
+        <!-- Main -->
+        <div class="flex-1 flex flex-col">
+
+            <!-- Topbar -->
+            <header class="sticky-topbar glass border-b border-slate-200">
+                <div class="mx-auto max-w-screen-2xl px-4">
+                    <div class="h-16 flex items-center gap-4">
+
+                        <!-- Search pill -->
+                        <form method="get" asp-area="Admin" asp-controller="Dashboard" asp-action="Index"
+                              class="flex-1 max-w-xl">
+                            <div class="relative">
+                                <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                                    <i data-feather="search" class="w-4 h-4"></i>
+                                </span>
+                                <input name="q" type="search" placeholder="Search..."
+                                       class="w-full pl-9 pr-4 py-2.5 rounded-2xl border border-slate-200 bg-white shadow-soft focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none transition" />
+                            </div>
+                        </form>
+
+                        <!-- Right -->
+                        <div class="flex items-center gap-3 ml-auto">
+                            <a asp-area="Admin" asp-controller="Contacts" asp-action="Index"
+                               class="relative inline-flex items-center justify-center w-10 h-10 rounded-full bg-white border border-slate-200 hover:bg-slate-50 transition">
+                                <i data-feather="bell" class="w-5 h-5 text-slate-600"></i>
+                                @if ((ViewBag?.NewMessagesCount ?? 0) > 0)
+                                {
+                                    <span class="absolute -top-1 -right-1 w-5 h-5 bg-rose-500 text-white rounded-full text-[10px] font-semibold flex items-center justify-center shadow-soft">
+                                        @(ViewBag?.NewMessagesCount ?? 0)
+                                    </span>
+                                }
+                            </a>
+
+                            <div class="flex items-center gap-2 pl-3 border-l">
+                                <div class="w-9 h-9 rounded-full bg-gradient-to-br from-brand-300 to-brand-600"></div>
+                                <form method="post" asp-area="" asp-controller="Account" asp-action="Logout">
+                                    <button class="px-3 py-1.5 rounded-xl border border-slate-200 hover:bg-slate-50 transition" type="submit">Logout</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="p-4 md:p-6 lg:p-8 mx-auto w-full max-w-screen-2xl">
+                @RenderBody()
+            </main>
+
+            <!-- Footer -->
+            <footer class="mt-auto py-4 px-6 text-sm text-slate-500 bg-white/90 border-t">
+                © @DateTime.Now.Year Caffè Note. All rights reserved.
+            </footer>
+        </div>
+    </div>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+
+    <script>feather.replace()</script>
+
+    <script>
+        // تأكيد موحّد لأي عنصر يحمل data-confirm (form أو زر داخل form)
+        (function () {
+          const askConfirm = (msg, icon = 'warning') => {
+            return Swal.fire({
+              title: 'Are you sure?',
+              text: msg || 'This action cannot be undone.',
+              icon: icon,
+              showCancelButton: true,
+              confirmButtonText: 'Yes',
+              cancelButtonText: 'Cancel',
+              confirmButtonColor: '#0f172a',   // slate-900
+              cancelButtonColor: '#94a3b8'     // slate-400
+            });
+          };
+
+          // 1) زرار عليه data-confirm
+          document.addEventListener('click', function (e) {
+            const btn = e.target.closest('[data-confirm]');
+            if (!btn) return;
+
+            // لازم يكون داخل form
+            const form = btn.form || btn.closest('form');
+            if (!form) return;
+
+            e.preventDefault();
+            const msg = btn.getAttribute('data-confirm');
+            const icon = btn.getAttribute('data-confirm-icon') || 'warning';
+
+            askConfirm(msg, icon).then(res => {
+              if (res.isConfirmed) form.submit();
+            });
+          });
+
+          // 2) فورم نفسه عليه data-confirm (بدون onsubmit inline)
+          document.addEventListener('submit', function (e) {
+            const form = e.target;
+            const msg = form.getAttribute('data-confirm');
+            if (!msg) return; // مافي داتا كونفرم؟ خلّيها تمرّ
+            e.preventDefault();
+            const icon = form.getAttribute('data-confirm-icon') || 'warning';
+            askConfirm(msg, icon).then(res => {
+              if (res.isConfirmed) form.submit();
+            });
+          });
+
+         
+          const flash = {
+            success: '@(TempData["Swal:Success"] ?? "")',
+            error: '@(TempData["Swal:Error"] ?? "")',
+            info: '@(TempData["Swal:Info"] ?? "")'
+          };
+          const showToast = (text, icon) => {
+            if (!text) return;
+            Swal.fire({
+              toast: true, position: 'top-end', showConfirmButton: false,
+              timer: 2500, timerProgressBar: true, icon, title: text
+            });
+          };
+          showToast(flash.success, 'success');
+          showToast(flash.error, 'error');
+          showToast(flash.info, 'info');
+        })();
+    </script>
+
+
+    @RenderSection("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,104 @@
+﻿@model Caffe_Note.Models.ContactMessage
+@{
+    ViewData["Title"] = "Message Details";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var returnUrl = Context.Request?.Headers["Referer"].ToString();
+    if (string.IsNullOrWhiteSpace(returnUrl))
+        returnUrl = Url.Action("Index", "Contacts", new { area = "Admin" });
+
+    string badge = Model.IsRead ? "bg-emerald-100 text-emerald-700" : "bg-amber-100 text-amber-700";
+}
+
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3">
+            <h3 class="text-2xl font-semibold text-slate-800">Contact Message</h3>
+            <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @badge">
+                @(Model.IsRead ? "Read" : "Unread")
+            </span>
+        </div>
+
+        <a href="@returnUrl"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-200 hover:bg-slate-50">
+            ← Back
+        </a>
+    </div>
+
+    <!-- Content -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Info -->
+        <div class="lg:col-span-1">
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-soft p-6">
+                <div class="text-xs uppercase text-slate-500">Message ID</div>
+                <div class="text-lg font-semibold mb-4">#@Model.Id</div>
+
+                <div class="mb-4">
+                    <div class="text-xs uppercase text-slate-500">Full name</div>
+                    <div class="mt-1 font-medium text-slate-800">@Model.FullName</div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="text-xs uppercase text-slate-500">Email</div>
+                    <div class="mt-1">
+                        <a class="text-brand-700 hover:underline" href="mailto:@Model.Email">@Model.Email</a>
+                    </div>
+                </div>
+
+                <div class="mb-4">
+                    <div class="text-xs uppercase text-slate-500">Created</div>
+                    <div class="mt-1 text-slate-800">@Model.CreatedAt.ToLocalTime().ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+
+                <div>
+                    <div class="text-xs uppercase text-slate-500">Status</div>
+                    <div class="mt-1">
+                        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @badge">
+                            @(Model.IsRead ? "Read" : "Unread")
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Message -->
+        <div class="lg:col-span-2">
+            <div class="rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+                <div class="px-6 py-4 border-b bg-slate-50/60">
+                    <h5 class="font-semibold text-slate-800">@Model.Subject</h5>
+                </div>
+                <div class="p-6">
+                    <div class="whitespace-pre-line leading-7 text-slate-800">
+                        @Model.Message
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="flex items-center justify-between">
+        <div class="text-sm text-slate-500">Update status or remove the message.</div>
+        <div class="flex items-center gap-2">
+            <form asp-area="Admin" asp-controller="Contacts" asp-action="ToggleRead" method="post" class="m-0">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@returnUrl" />
+                <button data-confirm="You want to Make it?" data-confirm-icon="question" class="px-4 py-2 rounded-xl @(Model.IsRead ? "bg-amber-500 hover:bg-amber-600" : "bg-emerald-600 hover:bg-emerald-700") text-white">
+                    @(Model.IsRead ? "Mark Unread" : "Mark Read")
+                </button>
+            </form>
+
+            <form asp-area="Admin" asp-controller="Contacts" asp-action="Delete" method="post" class="m-0" data-confirm="Delete this category?" >
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="returnUrl" value="@Url.Action("Index", "Contacts", new { area = "Admin" })" />
+                <button class="px-4 py-2 rounded-xl border border-rose-200 text-rose-700 hover:bg-rose-50">
+                    Delete
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

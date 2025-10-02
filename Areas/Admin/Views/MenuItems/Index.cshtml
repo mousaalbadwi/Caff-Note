@@ -1,0 +1,118 @@
+﻿@model IEnumerable<Caffe_Note.Models.MenuItem>
+@{
+    ViewData["Title"] = "Menu Items";
+    Layout = "~/Areas/Admin/Views/Shared/_AdminLayout.cshtml";
+
+    var q = ViewBag.Q as string ?? "";
+    var categories = ViewBag.Categories as Microsoft.AspNetCore.Mvc.Rendering.SelectList;
+    var i = 0;
+}
+
+<div class="space-y-6">
+
+    <!-- Header -->
+    <div class="flex items-center justify-between">
+        <h2 class="text-2xl font-semibold text-slate-800">Menu Items</h2>
+        <a asp-action="Create"
+           class="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-brand-700 text-white hover:bg-brand-800 shadow-soft">
+            + New Item
+        </a>
+    </div>
+
+    <!-- Filters -->
+    <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
+        <form method="get" class="grid grid-cols-1 gap-3 sm:grid-cols-12">
+            <div class="sm:col-span-6">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Search</label>
+                <div class="relative">
+                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M11 19a8 8 0 100-16 8 8 0 000 16z" /></svg>
+                    </span>
+                    <input name="q" value="@q" placeholder="Name or description..."
+                           class="w-full pl-9 pr-4 py-2.5 rounded-xl border border-slate-200 bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100 outline-none" />
+                </div>
+            </div>
+
+            <div class="sm:col-span-3">
+                <label class="block text-xs font-medium text-slate-500 mb-1">Category</label>
+                <select name="categoryId" asp-items="categories"
+                        class="w-full rounded-xl border-slate-200 bg-white focus:border-brand-400 focus:ring-4 focus:ring-brand-100">
+                    <option value="">All</option>
+                </select>
+            </div>
+
+            <div class="sm:col-span-3 flex items-end gap-2">
+                <button class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-brand-700 text-white hover:bg-brand-800 shadow-soft" type="submit">Filter</button>
+                <a asp-action="Index"
+                   class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl border border-brand-200 text-brand-700 hover:bg-brand-50">Reset</a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Table -->
+    <div class="rounded-2xl border border-slate-200 bg-white shadow-soft overflow-hidden">
+        <div class="overflow-x-auto">
+            <table class="min-w-full text-sm">
+                <thead class="bg-slate-50 text-xs uppercase text-slate-500">
+                    <tr>
+                        <th class="px-4 py-3 text-left w-20">#</th>
+                        <th class="px-4 py-3 text-left w-28">Image</th>
+                        <th class="px-4 py-3 text-left">Name</th>
+                        <th class="px-4 py-3 text-left">Category</th>
+                        <th class="px-4 py-3 text-left w-28">Price</th>
+                        <th class="px-4 py-3 text-left w-28">Active</th>
+                        <th class="px-4 py-3 text-left w-28">Featured</th>
+                        <th class="px-4 py-3 text-left w-56">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y">
+                    @foreach (var m in Model)
+                    {
+                        i++;
+                        <tr class="hover:bg-slate-50/60">
+                            <td class="px-4 py-3">@i</td>
+                            <td class="px-4 py-3">
+                                @if (!string.IsNullOrEmpty(m.ImagePath))
+                                {
+                                    <img src="@m.ImagePath" alt="@m.Name" class="w-16 h-16 object-cover rounded-lg ring-1 ring-slate-200" />
+                                }
+                                else
+                                {
+                                    <div class="w-16 h-16 rounded-lg bg-slate-100 text-slate-400 grid place-items-center text-xs">No image</div>
+                                }
+                            </td>
+                            <td class="px-4 py-3 font-medium text-slate-800">@m.Name</td>
+                            <td class="px-4 py-3">@m.Category?.Name</td>
+                            <td class="px-4 py-3">$@m.Price.ToString("0.00")</td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @(m.IsActive ? "bg-emerald-100 text-emerald-700" : "bg-slate-200 text-slate-700")">
+                                    @(m.IsActive ? "Yes" : "No")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium @(m.IsFeatured ? "bg-amber-100 text-amber-700" : "bg-slate-200 text-slate-700")">
+                                    @(m.IsFeatured ? "Yes" : "No")
+                                </span>
+                            </td>
+                            <td class="px-4 py-3">
+                                <div class="flex items-center gap-2">
+                                    <a asp-action="Edit" asp-route-id="@m.Id"
+                                       class="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-slate-200 hover:bg-slate-50">
+                                        Edit
+                                    </a>
+                                    <form asp-action="Delete" asp-route-id="@m.Id" method="post" class="m-0" data-confirm="Delete this category?">
+                                        @Html.AntiForgeryToken()
+                                        <button class="inline-flex items-center justify-center px-3 py-2 rounded-lg border border-rose-200 text-rose-700 hover:bg-rose-50" type="submit">
+                                            Delete
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+</div>

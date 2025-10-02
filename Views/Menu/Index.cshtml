@@ -1,0 +1,114 @@
+﻿@model Caffe_Note.Controllers.MenuPageVm
+@{
+    ViewData["Title"] = "Menu";
+    var allCats = Model.Categories ?? new List<Caffe_Note.Controllers.MenuCategoryVm>();
+    var left = allCats.Where((c, idx) => idx % 2 == 0).ToList();
+    var right = allCats.Where((c, idx) => idx % 2 == 1).ToList();
+    string FallbackImg(int i) => Url.Content($"~/img/menu-{((i % 3) + 1)}.jpg");
+
+    // فورمات السعر: بدون أصفار زائدة
+    Func<decimal,string> Price = p => p % 1m == 0 ? ((int)p).ToString() : p.ToString("0.##");
+}
+
+<!-- Page Header Start -->
+<div class="container-fluid page-header mb-5 position-relative overlay-bottom">
+    <div class="d-flex flex-column align-items-center justify-content-center pt-0 pt-lg-5" style="min-height: 400px">
+        <h1 class="display-4 mb-3 mt-0 mt-lg-5 text-white text-uppercase">Menu</h1>
+        <div class="d-inline-flex mb-lg-5">
+            <p class="m-0 text-white"><a class="text-white" asp-controller="Home" asp-action="Index">Home</a></p>
+            <p class="m-0 text-white px-2">/</p>
+            <p class="m-0 text-white">Menu</p>
+        </div>
+    </div>
+</div>
+<!-- Page Header End -->
+
+<!-- Filters -->
+<div class="container pb-0">
+    <form method="get" class="row g-2 mb-4 justify-content-between">
+        <div class="col-sm-6 col-md-4">
+            <input name="q" value="@Model.Q" class="form-control" placeholder="Search in items..." />
+        </div>
+        <div class="col-sm-6 col-md-4">
+            <select name="category" class="form-control">
+                <option value="">All Categories</option>
+                @foreach (var c in allCats.OrderBy(c => c.Name))
+                {
+                    <option value="@c.Name"
+                            selected="@(string.Equals(Model.SelectedCategory, c.Name, StringComparison.OrdinalIgnoreCase)
+                                                                                                ? "selected"
+                                                                                                : null)">
+                    @c.Name
+                </option>
+                                }
+            </select>
+        </div>
+        <div class="col-auto">
+            <button class="btn btn-primary">Filter</button>
+            <a asp-action="Index" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </form>
+</div>
+
+<!-- Menu Start -->
+<div class="container-fluid pt-3">
+    <div class="container">
+        <div class="section-title">
+            <h4 class="text-primary text-uppercase" style="letter-spacing: 5px;">Menu & Pricing</h4>
+            <h1 class="display-4">Competitive Pricing</h1>
+        </div>
+        <div class="row">
+            <div class="col-lg-6">
+                @if (!left.Any())
+                {
+                    <h5 class="text-muted">No items found.</h5>
+                }
+                else
+                {
+                    foreach (var cat in left)
+                    {
+                        <h1 class="mb-4">@cat.Name</h1>
+                        var idx = 0;
+                        foreach (var item in cat.Items)
+                        {
+                            idx++;
+                            <div class="row align-items-center mb-5">
+                                <div class="col-4 col-sm-3">
+                                    <img class="w-100 rounded-circle mb-3 mb-sm-0" src="@(item.ImagePath ?? FallbackImg(idx))" alt="@item.Name">
+                                    <h5 class="menu-price">$@Price(item.Price)</h5>
+                                </div>
+                                <div class="col-8 col-sm-9">
+                                    <h4>@item.Name</h4>
+                                    <p class="m-0">@item.Description</p>
+                                </div>
+                            </div>
+                        }
+                    }
+                }
+            </div>
+
+            <div class="col-lg-6">
+                @foreach (var cat in right)
+                {
+                    <h1 class="mb-4">@cat.Name</h1>
+                    var idx = 0;
+                    foreach (var item in cat.Items)
+                    {
+                        idx++;
+                        <div class="row align-items-center mb-5">
+                            <div class="col-4 col-sm-3">
+                                <img class="w-100 rounded-circle mb-3 mb-sm-0" src="@(item.ImagePath ?? FallbackImg(idx))" alt="@item.Name">
+                                <h5 class="menu-price">$@Price(item.Price)</h5>
+                            </div>
+                            <div class="col-8 col-sm-9">
+                                <h4>@item.Name</h4>
+                                <p class="m-0">@item.Description</p>
+                            </div>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </div>
+</div>
+<!-- Menu End -->
